@@ -1,0 +1,1219 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>瑋萱你不要再裝作聽不到的表情了</title>
+    <!-- 引入 Noto Sans TC 字體 -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* ===== 色票（いらすとや風：柔和粉彩、圓角、淡淡的外框）===== */
+        * {
+            box-sizing: border-box;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            background: #fff6e0;
+            color: #5b4636;
+            font-family: "Noto Sans TC", "Hiragino Maru Gothic ProN", "Microsoft JhengHei", sans-serif;
+            font-size: 18px;
+            line-height: 1.8;
+            min-height: 100vh;
+        }
+
+        /* 主容器：最大寬度 640px 置中，底部留白 90px 以免被右下角按鈕遮擋 */
+        #passage-container {
+            max-width: 640px;
+            margin: 0 auto;
+            padding: 20px 16px calc(96px + env(safe-area-inset-bottom, 0px));
+        }
+
+        /* 頁面切換輕微淡入動畫 */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(8px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.3s ease-out forwards;
+        }
+
+        h1, h2, h3 {
+            color: #e07a5f;
+            text-align: center;
+            margin: 0.3em 0;
+            line-height: 1.4;
+        }
+
+        h1 { font-size: 1.7em; }
+        h2 { font-size: 1.35em; }
+        h3 { font-size: 1.15em; margin-top: 1em; }
+
+        p {
+            margin: 0.7em 0;
+        }
+
+        /* 標題卡 */
+        .title-box {
+            display: block;
+            text-align: center;
+            padding: 28px 12px;
+            background: #ffe8d6;
+            border: 3px solid #f2b999;
+            border-radius: 28px;
+            margin-bottom: 20px;
+        }
+
+        .title-box em {
+            color: #7a6657;
+            font-style: italic;
+        }
+
+        /* 旁白 */
+        .narr {
+            display: block;
+            background: #ffffff;
+            border: 2px dashed #d8c3a5;
+            border-radius: 18px;
+            padding: 10px 16px;
+            margin: 12px 0;
+            font-size: 0.95em;
+            color: #7a6657;
+        }
+
+        /* NPC 對話框：npc 藍色（習慣使用者）、npc2 綠色（質疑者）、npc3 橘粉（反思者） */
+        .npc, .npc2, .npc3 {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            border-radius: 22px;
+            padding: 12px 16px;
+            margin: 14px 0;
+        }
+
+        .npc  { background: #e4f3fb; border: 3px solid #a9d3ea; }
+        .npc2 { background: #e6f5e4; border: 3px solid #a8d8a0; }
+        .npc3 { background: #fdebd0; border: 3px solid #f5cba7; }
+
+        .face {
+            flex-shrink: 0;
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            background: #ffffff;
+            border: 3px solid #cfd8dc;
+            font-size: 34px;
+            line-height: 50px;
+            text-align: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            user-select: none;
+        }
+
+        .npc-content {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .who {
+            display: block;
+            font-size: 0.85em;
+            font-weight: bold;
+            color: #6b8794;
+            margin-bottom: 2px;
+        }
+
+        /* 選項按鈕 */
+        .choice-wrap {
+            display: block;
+            margin: 10px 0;
+        }
+
+        .choice-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            min-height: 48px;
+            background: #fff1b8;
+            border: 3px solid #f0cf65;
+            border-radius: 999px;
+            padding: 10px 18px;
+            color: #5b4636;
+            font-family: inherit;
+            font-size: 1em;
+            font-weight: bold;
+            text-align: center;
+            cursor: pointer;
+            -webkit-tap-highlight-color: transparent;
+            transition: background-color 0.15s ease, transform 0.1s ease;
+        }
+
+        .choice-btn:hover, .choice-btn:active {
+            background: #ffe58a;
+        }
+
+        .choice-btn:active {
+            transform: scale(0.98);
+        }
+
+        /* 次要按鈕（重置進度用） */
+        .secondary-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            min-height: 46px;
+            background: #ffffff;
+            border: 2px dashed #d8c3a5;
+            border-radius: 999px;
+            padding: 8px 18px;
+            color: #8c7665;
+            font-family: inherit;
+            font-size: 0.92em;
+            font-weight: bold;
+            text-align: center;
+            cursor: pointer;
+            -webkit-tap-highlight-color: transparent;
+            transition: background-color 0.15s ease, color 0.15s ease;
+        }
+
+        .secondary-btn:hover, .secondary-btn:active {
+            background: #fdf3e7;
+            color: #e07a5f;
+            border-color: #f2b999;
+        }
+
+        /* 校園地圖 */
+        .map-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            background: #d7f0d0;
+            border: 3px solid #a8d8a0;
+            border-radius: 28px;
+            padding: 16px;
+            margin: 16px 0;
+        }
+
+        @media (max-width: 420px) {
+            .map-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .loc-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            min-height: 64px;
+            background: #ffffff;
+            border: 3px solid #f2b999;
+            border-radius: 20px;
+            padding: 20px 10px;
+            color: #e07a5f;
+            font-family: inherit;
+            font-size: 1em;
+            font-weight: bold;
+            text-align: center;
+            cursor: pointer;
+            -webkit-tap-highlight-color: transparent;
+            transition: background-color 0.15s ease, transform 0.12s ease;
+        }
+
+        .loc-btn:hover, .loc-btn:active {
+            background: #fff9f2;
+            transform: translateY(-2px);
+        }
+
+        /* 觀察筆記框、解鎖提示、詞彙條目與報告框 */
+        .result-box {
+            display: block;
+            background: #e6f5e4;
+            border: 3px solid #a8d8a0;
+            border-radius: 22px;
+            padding: 14px 18px;
+            margin: 14px 0;
+        }
+
+        .unlock-box {
+            display: block;
+            text-align: center;
+            background: #fff1b8;
+            border: 3px solid #f0cf65;
+            border-radius: 999px;
+            padding: 6px 12px;
+            margin: 14px 0;
+            font-weight: bold;
+        }
+
+        .entry-box {
+            display: block;
+            background: #ffffff;
+            border: 3px solid #f2b999;
+            border-radius: 22px;
+            padding: 14px 20px;
+            margin: 16px 0;
+        }
+
+        .entry-box ul {
+            padding-left: 1.2em;
+            margin: 0.4em 0;
+        }
+
+        .entry-box li {
+            margin: 0.35em 0;
+            font-size: 0.92em;
+        }
+
+        .stat-box {
+            background: #fff6e0;
+            border: 2px solid #f2b999;
+            border-radius: 16px;
+            padding: 12px 16px;
+            margin: 10px 0;
+            text-align: center;
+        }
+
+        .stat-num {
+            font-size: 1.8em;
+            font-weight: bold;
+            color: #e07a5f;
+        }
+
+        /* 右下角固定浮動手冊按鈕（支援手機安全區域） */
+        .bar-btn {
+            display: none;
+            position: fixed;
+            bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+            right: calc(14px + env(safe-area-inset-right, 0px));
+            z-index: 10;
+            min-height: 44px;
+            background: #cdeedd;
+            border: 3px solid #9bd3b4;
+            border-radius: 999px;
+            padding: 8px 16px;
+            color: #4a6b57;
+            font-family: inherit;
+            font-size: 0.85em;
+            font-weight: bold;
+            cursor: pointer;
+            -webkit-tap-highlight-color: transparent;
+            box-shadow: 0 4px 12px rgba(91, 70, 54, 0.12);
+            transition: background-color 0.15s ease, transform 0.1s ease;
+        }
+
+        .bar-btn:hover {
+            background: #b8e6ce;
+            transform: translateY(-1px);
+        }
+
+        /* 自訂重置確認彈窗（取代瀏覽器原生 confirm） */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 50;
+            background: rgba(91, 70, 54, 0.45);
+            backdrop-filter: blur(2px);
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+
+        .modal-overlay.open {
+            display: flex;
+        }
+
+        .modal-card {
+            background: #fff6e0;
+            border: 3px solid #f2b999;
+            border-radius: 26px;
+            max-width: 380px;
+            width: 100%;
+            padding: 24px 20px;
+            text-align: center;
+            box-shadow: 0 12px 28px rgba(91, 70, 54, 0.2);
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 18px;
+        }
+
+        .modal-actions button {
+            flex: 1;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 主故事內容容器 -->
+    <main id="passage-container"></main>
+
+    <!-- 右下角固定浮動「詞彙手冊」按鈕 -->
+    <button id="floating-handbook-btn" class="bar-btn" onclick="openHandbookFromBar()"></button>
+
+    <!-- 重置進度確認彈窗 -->
+    <div id="reset-modal" class="modal-overlay" onclick="handleModalBackdrop(event)">
+        <div class="modal-card fade-in">
+            <h3>🔄 重新開始遊戲？</h3>
+            <p style="font-size: 0.95em; color: #7a6657;">這會清除目前的探索進度、詞彙手冊與觀察報告分數，讓你重新體驗所有選擇。</p>
+            <div class="modal-actions">
+                <button class="secondary-btn" onclick="closeResetModal()">先不要</button>
+                <button class="choice-btn" onclick="confirmReset()">確定清除</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /* ==================== 遊戲狀態變數與 LocalStorage 自動存檔 ==================== */
+        const STORAGE_KEY = "daily_language_observation_save_v1";
+
+        function createDefaultState() {
+            return {
+                currentPassage: "開始",
+                started: false,
+                terms: [],
+                back: "校園地圖",
+
+                // 場景 1：學生餐廳
+                azheDone: false,
+                choice: "",
+                askedAzhe: false,
+                talkedXiaolu: false,
+
+                // 場景 2：宿舍交誼廳
+                dormDone: false,
+                dormChoice: "",
+                askedDorm: false,
+
+                // 場景 3：社團教室
+                clubDone: false,
+                clubChoice: "",
+                askedClub: false,
+
+                // 場景 4：圖書館討論區
+                libDone: false,
+                libChoice: "",
+                askedLib: false,
+
+                // 觀察報告計分變數（依場景分開紀錄，避免重玩時重複累加分數）
+                sceneScores: {
+                    azhe: { v: 0, c: 0, j: 0 },
+                    dorm: { v: 0, c: 0, j: 0 },
+                    club: { v: 0, c: 0, j: 0 },
+                    lib:  { v: 0, c: 0, j: 0 }
+                },
+                vocabScore: 0,
+                contextScore: 0,
+                jokeBlindspot: 0
+            };
+        }
+
+        let state = createDefaultState();
+
+        function syncTotalScores() {
+            const s = state.sceneScores;
+            state.vocabScore = s.azhe.v + s.dorm.v + s.club.v + s.lib.v;
+            state.contextScore = s.azhe.c + s.dorm.c + s.club.c + s.lib.c;
+            state.jokeBlindspot = s.azhe.j + s.dorm.j + s.club.j + s.lib.j;
+        }
+
+        function resetSceneScore(sceneKey) {
+            state.sceneScores[sceneKey] = { v: 0, c: 0, j: 0 };
+            syncTotalScores();
+        }
+
+        function addSceneScore(sceneKey, vDelta, cDelta, jDelta) {
+            state.sceneScores[sceneKey].v += vDelta;
+            state.sceneScores[sceneKey].c += cDelta;
+            state.sceneScores[sceneKey].j += jDelta;
+            syncTotalScores();
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            } catch (e) {
+                // 忽略無痕模式或儲存空間限制
+            }
+        }
+
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    state = Object.assign(createDefaultState(), parsed);
+                    if (!state.sceneScores) {
+                        state.sceneScores = createDefaultState().sceneScores;
+                    }
+                    syncTotalScores();
+                }
+            } catch (e) {
+                state = createDefaultState();
+            }
+        }
+
+        function openResetModal() {
+            document.getElementById("reset-modal").classList.add("open");
+        }
+
+        function closeResetModal() {
+            document.getElementById("reset-modal").classList.remove("open");
+        }
+
+        function handleModalBackdrop(e) {
+            if (e.target.id === "reset-modal") {
+                closeResetModal();
+            }
+        }
+
+        function confirmReset() {
+            state = createDefaultState();
+            try {
+                localStorage.removeItem(STORAGE_KEY);
+            } catch (e) {}
+            closeResetModal();
+            goTo("開始");
+        }
+
+        /* ==================== UI 輔助建構函式 ==================== */
+        function addTerm(termName) {
+            if (!state.terms.includes(termName)) {
+                state.terms.push(termName);
+            }
+        }
+
+        function htmlNarr(text) {
+            return `<div class="narr">${text}</div>`;
+        }
+
+        function htmlNpc(type, emoji, name, text) {
+            return `
+                <div class="${type}">
+                    <div class="face">${emoji}</div>
+                    <div class="npc-content">
+                        <span class="who">${name}</span>
+                        <div>${text}</div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // 選項按鈕註冊表，避免 inline onclick 字串跳脫問題
+        let currentActions = [];
+        function registerAction(fn) {
+            const idx = currentActions.length;
+            currentActions.push(fn);
+            return idx;
+        }
+
+        function triggerAction(idx) {
+            if (typeof currentActions[idx] === "function") {
+                currentActions[idx]();
+            }
+        }
+
+        function htmlChoice(label, onClickFn, isSecondary = false) {
+            const idx = registerAction(onClickFn);
+            const cls = isSecondary ? "secondary-btn" : "choice-btn";
+            return `
+                <div class="choice-wrap">
+                    <button class="${cls}" onclick="triggerAction(${idx})">${label}</button>
+                </div>
+            `;
+        }
+
+        function openHandbookFromBar() {
+            state.back = state.currentPassage;
+            goTo("詞彙手冊");
+        }
+
+        function updateFloatingBar() {
+            const btn = document.getElementById("floating-handbook-btn");
+            if (state.started && state.currentPassage !== "詞彙手冊") {
+                btn.style.display = "inline-block";
+                btn.textContent = `詞彙手冊 (${state.terms.length}/4)`;
+            } else {
+                btn.style.display = "none";
+            }
+        }
+
+        /* ==================== 頁面切換核心 ==================== */
+        function goTo(passageName) {
+            state.currentPassage = passageName;
+            currentActions = [];
+
+            const container = document.getElementById("passage-container");
+            const renderFn = passages[passageName];
+
+            if (!renderFn) {
+                container.innerHTML = `<div class="narr">找不到場景：${passageName}</div>`;
+                return;
+            }
+
+            // 重新觸發淡入動畫
+            container.classList.remove("fade-in");
+            void container.offsetWidth;
+            container.innerHTML = renderFn();
+            container.classList.add("fade-in");
+
+            saveState();
+            updateFloatingBar();
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+
+        /* ==================== 完整節點與劇本內容 ==================== */
+        const passages = {
+            /* ---------- 1. 開始 ---------- */
+            "開始": () => `
+                <div class="title-box">
+                    <h1>日常語言觀察</h1>
+                    <em>關於日常語言與性別的互動遊戲</em>
+                </div>
+                <p>偏見詞彙在我們的生活裡處處可見，自然到我們常常不假思索地說出口，甚至沒察覺其中隱含的性別期待。看似無傷大雅的玩笑、稱呼與留言，究竟在不知不覺中傳遞了什麼樣的刻板印象？</p>
+                ${htmlChoice("開始探索", () => {
+                    state.started = true;
+                    goTo("校園地圖");
+                })}
+            `,
+
+            /* ---------- 2. 校園地圖 ---------- */
+            "校園地圖": () => {
+                const allDone = state.azheDone && state.dormDone && state.clubDone && state.libDone;
+                const anyDone = state.azheDone || state.dormDone || state.clubDone || state.libDone;
+
+                let extraHtml = "";
+                if (allDone) {
+                    extraHtml = `
+                        <div class="unlock-box">✨ 你已經完成街區四個場景的觀察！</div>
+                        ${htmlChoice("查看我的「語言觀察報告」", () => goTo("語言觀察報告"))}
+                        ${htmlChoice("🔄 重新開始（清除紀錄）", () => openResetModal(), true)}
+                    `;
+                } else if (anyDone) {
+                    extraHtml = `
+                        ${htmlNarr(`已完成 (${state.terms.length} / 4) 個場景觀察。你可以隨時點開右下角的「詞彙手冊」，或繼續探索其他地點（也可以直接預覽目前的觀察報告）。`)}
+                        ${htmlChoice("預覽目前的「語言觀察報告」", () => goTo("語言觀察報告"))}
+                        ${htmlChoice("🔄 重新開始（清除紀錄）", () => openResetModal(), true)}
+                    `;
+                }
+
+                const loc1 = registerAction(() => goTo("餐廳"));
+                const loc2 = registerAction(() => goTo("宿舍"));
+                const loc3 = registerAction(() => goTo("社團"));
+                const loc4 = registerAction(() => goTo("圖書館"));
+
+                return `
+                    <p>你站在校園轉角的入口。今天想去哪裡看看？</p>
+                    <div class="map-grid">
+                        <button class="loc-btn" onclick="triggerAction(${loc1})">🍜 學生餐廳${state.azheDone ? " ✅" : ""}</button>
+                        <button class="loc-btn" onclick="triggerAction(${loc2})">🏠 宿舍交誼廳${state.dormDone ? " ✅" : ""}</button>
+                        <button class="loc-btn" onclick="triggerAction(${loc3})">💻 社團教室${state.clubDone ? " ✅" : ""}</button>
+                        <button class="loc-btn" onclick="triggerAction(${loc4})">📚 圖書館討論區${state.libDone ? " ✅" : ""}</button>
+                    </div>
+                    ${extraHtml}
+                `;
+            },
+
+            /* ---------- 3. 場景 1：學生餐廳（剩女） ---------- */
+            "餐廳": () => `
+                ${htmlNarr("午餐時間的學生餐廳很吵。你端著餐盤找座位，聽到有人在叫你。")}
+                ${htmlNpc("npc", "🧑", "阿哲", "「這裡這裡！過來坐！」")}
+                ${htmlNarr("阿哲是你的同系同學，總是第一個開話題的人。小綠坐在一旁喝著飲料。")}
+                ${htmlChoice("坐下來", () => goTo("對話1"))}
+            `,
+
+            "對話1": () => `
+                ${htmlNarr("你坐下沒多久，阿哲就壓低聲音，一副要說八卦的樣子。")}
+                ${htmlNpc("npc", "🧑", "阿哲", "「欸，你知道我們系上那個女生嗎？都大學了還沒交過男朋友，就是所謂的剩女吧!」")}
+                ${htmlNarr("小綠攪拌飲料的手停了下來。")}
+                <p>你要怎麼回應？</p>
+                ${htmlChoice("A. 笑死，真的。", () => {
+                    resetSceneScore("azhe");
+                    state.askedAzhe = false;
+                    state.talkedXiaolu = false;
+                    state.choice = "A";
+                    addSceneScore("azhe", 0, 0, 1);
+                    goTo("回應A");
+                })}
+                ${htmlChoice("B. 沒交男朋友怎麼了？", () => {
+                    resetSceneScore("azhe");
+                    state.askedAzhe = false;
+                    state.talkedXiaolu = false;
+                    state.choice = "B";
+                    addSceneScore("azhe", 0, 1, 0);
+                    goTo("回應B");
+                })}
+                ${htmlChoice("C. 為什麼沒交過男朋友就要被稱為剩女？", () => {
+                    resetSceneScore("azhe");
+                    state.askedAzhe = false;
+                    state.talkedXiaolu = false;
+                    state.choice = "C";
+                    addSceneScore("azhe", 2, 0, 0);
+                    goTo("回應C");
+                })}
+                ${htmlChoice("D. 不知道，我沒注意。", () => {
+                    resetSceneScore("azhe");
+                    state.askedAzhe = false;
+                    state.talkedXiaolu = false;
+                    state.choice = "D";
+                    goTo("回應D");
+                })}
+            `,
+
+            "回應A": () => `
+                ${htmlNpc("npc", "🧑", "阿哲", "「對吧！我就說嘛，你也這樣覺得。」")}
+                ${htmlNarr("阿哲笑得很開心。小綠低著頭，沒有跟著笑。")}
+                ${htmlChoice("問阿哲：「你是從哪裡學到『剩女』這個詞的？」", () => {
+                    state.askedAzhe = true;
+                    addSceneScore("azhe", 1, 0, 0);
+                    goTo("追問");
+                })}
+                ${htmlChoice("「換個話題吧。」", () => goTo("結束"))}
+            `,
+
+            "回應B": () => `
+                ${htmlNpc("npc", "🧑", "阿哲", "「我只是開玩笑啦，你幹嘛這麼認真？」")}
+                ${htmlNarr("氣氛有一點僵。阿哲看起來不是生氣，比較像是被打斷了節奏。")}
+                ${htmlChoice("問阿哲：「你是從哪裡學到『剩女』這個詞的？」", () => {
+                    state.askedAzhe = true;
+                    addSceneScore("azhe", 0, 1, 0);
+                    goTo("追問");
+                })}
+                ${htmlChoice("「好啦，我沒有要吵架。」", () => goTo("結束"))}
+            `,
+
+            "回應C": () => `
+                ${htmlNpc("npc", "🧑", "阿哲", "「呃……因為大家都這樣叫啊？就是年紀到了還沒結婚的那種……」")}
+                ${htmlNarr("阿哲說到一半停住了，好像第一次需要解釋這個詞。")}
+                ${htmlChoice("問阿哲：「你是從哪裡學到『剩女』這個詞的？」", () => {
+                    state.askedAzhe = true;
+                    addSceneScore("azhe", 0, 2, 0);
+                    goTo("追問");
+                })}
+                ${htmlChoice("「也對，我只是好奇。」", () => goTo("結束"))}
+            `,
+
+            "回應D": () => `
+                ${htmlNpc("npc", "🧑", "阿哲", "「哦，你沒注意喔。那不重要啦。」")}
+                ${htmlNarr("小綠抬頭看了你一眼，又很快低下頭。")}
+                ${htmlChoice("轉頭問小綠：「你覺得呢？」", () => goTo("小綠"))}
+                ${htmlChoice("問阿哲：「你是從哪裡學到『剩女』這個詞的？」", () => {
+                    state.askedAzhe = true;
+                    addSceneScore("azhe", 1, 0, 0);
+                    goTo("追問");
+                })}
+                ${htmlChoice("「我們吃飯吧。」", () => goTo("結束"))}
+            `,
+
+            "小綠": () => {
+                if (!state.talkedXiaolu) {
+                    state.talkedXiaolu = true;
+                    addSceneScore("azhe", 0, 1, 0);
+                }
+                return `
+                    ${htmlNpc("npc2", "👩", "小綠", "「我……其實聽到這個詞會有點不舒服。可是我不知道怎麼說，好像說了就變成我很敏感。」")}
+                    ${htmlNpc("npc", "🧑", "阿哲", "「欸？我沒有要針對誰啦……」")}
+                    ${htmlChoice("問阿哲：「你是從哪裡學到『剩女』這個詞的？」", () => {
+                        state.askedAzhe = true;
+                        addSceneScore("azhe", 1, 0, 0);
+                        goTo("追問");
+                    })}
+                    ${htmlChoice("「先吃飯吧。」", () => goTo("結束"))}
+                `;
+            },
+
+            "追問": () => {
+                let followUpLine = "「我一直覺得它就只是個詞啦……不過你這樣問，我好像也說不出它是誰定義的。」";
+                if (state.choice === "C") {
+                    followUpLine = "「而且……好像也有人說『剩男』啦，可是感覺沒那麼嚴重？奇怪，為什麼？」";
+                } else if (state.choice === "B") {
+                    followUpLine = "「你剛剛問『沒交男朋友怎麼了』，我現在才發現，我好像答不出來。」";
+                }
+
+                return `
+                    ${htmlNpc("npc", "🧑", "阿哲", "「哪裡學的喔……就一直聽到啊。我媽每次過年都在問我姊什麼時候要結婚，親戚也都說『再不嫁就變剩女了』。」")}
+                    ${htmlNpc("npc", "🧑", "阿哲", followUpLine)}
+                    ${htmlNarr("小綠沒有說話，只是輕輕點了點頭。")}
+                    ${htmlChoice("繼續吃飯", () => goTo("結束"))}
+                `;
+            },
+
+            "結束": () => {
+                state.azheDone = true;
+                addTerm("剩女");
+
+                let note = "";
+                if (state.choice === "A") note += "<p>你用附和來回應。附和常常是最輕鬆、最不會破壞氣氛的選擇，這也是「大家都這樣說」能一直延續的原因之一。</p>";
+                if (state.choice === "B") note += "<p>你用提問表達疑惑。阿哲那句「你幹嘛這麼認真」很常見：把質疑變成「開不起玩笑」。</p>";
+                if (state.choice === "C") note += "<p>你直接追問詞彙的定義，讓阿哲第一次需要解釋自己習以為常的用語。</p>";
+                if (state.choice === "D") note += "<p>你選擇不表態。不表態有時是保護自己，有時也會讓話題照原本的方向繼續。</p>";
+                if (state.talkedXiaolu) note += "<p>小綠今天說出了她的不舒服，這在她身邊也許不常發生。</p>";
+
+                return `
+                    ${htmlNarr("午休快結束了。阿哲收拾餐盤，小綠也起身離開。")}
+                    <div class="result-box">
+                        <strong>📋 學生餐廳：你的觀察筆記</strong>
+                        ${note}
+                        <p>這裡沒有標準答案，你的每個選擇都有它的處境。</p>
+                    </div>
+                    <div class="unlock-box">詞彙手冊新增：剩女</div>
+                    ${htmlChoice("打開詞彙手冊", () => {
+                        state.back = "校園地圖";
+                        goTo("詞彙手冊");
+                    })}
+                    ${htmlChoice("回到校園地圖", () => goTo("校園地圖"))}
+                `;
+            },
+
+            /* ---------- 4. 場景 2：宿舍交誼廳（娘／不夠MAN） ---------- */
+            "宿舍": () => `
+                ${htmlNarr("晚上九點的宿舍交誼廳，電視正播著運動比賽。室友大雄坐在沙發上吃宵夜，學弟小宇則抱著抱枕在旁邊看感人的電影預告。")}
+                ${htmlNpc("npc", "🧔", "大雄", "「欸小宇，你一個大男人看預告片也在擦眼淚，會不會太『娘』了點？而且你桌上擺那麼多保養品，比女生還愛漂亮欸。」")}
+                ${htmlNarr("小宇把衛生紙捏在手心，尷尬地笑了笑，默默把頭轉開。")}
+                <p>你要怎麼回應？</p>
+                ${htmlChoice("A. 哈哈，小宇真的很精緻欸。", () => {
+                    resetSceneScore("dorm");
+                    state.askedDorm = false;
+                    state.dormChoice = "A";
+                    addSceneScore("dorm", 0, 0, 1);
+                    goTo("宿舍_回應");
+                })}
+                ${htmlChoice("B. 看電影感動很正常吧，保養皮膚也不分男女啊。", () => {
+                    resetSceneScore("dorm");
+                    state.askedDorm = false;
+                    state.dormChoice = "B";
+                    addSceneScore("dorm", 0, 2, 0);
+                    goTo("宿舍_回應");
+                })}
+                ${htmlChoice("C. 為什麼男生哭或保養就要被說『娘』？像女生不好嗎？", () => {
+                    resetSceneScore("dorm");
+                    state.askedDorm = false;
+                    state.dormChoice = "C";
+                    addSceneScore("dorm", 2, 0, 0);
+                    goTo("宿舍_回應");
+                })}
+                ${htmlChoice("D. 假裝專心滑手機，不插話。", () => {
+                    resetSceneScore("dorm");
+                    state.askedDorm = false;
+                    state.dormChoice = "D";
+                    goTo("宿舍_回應");
+                })}
+            `,
+
+            "宿舍_回應": () => {
+                let reactionHtml = "";
+                if (state.dormChoice === "A") {
+                    reactionHtml = `
+                        ${htmlNpc("npc", "🧔", "大雄", "「對嘛！男生還是要粗獷一點才像男人啊！」")}
+                        ${htmlNarr("小宇低頭說了聲「我去洗澡喔」，便抱著臉盆快步離開交誼廳。")}
+                    `;
+                } else if (state.dormChoice === "B") {
+                    reactionHtml = `
+                        ${htmlNpc("npc", "🧔", "大雄", "「哎喲，我隨口虧一下而已啦！男生之間開玩笑本來就這樣，幹嘛那麼敏感？」")}
+                        ${htmlNpc("npc2", "👦", "小宇", "「可是大雄哥……每次只要我不夠陽剛就被虧，久了真的不敢在大家面前表現情緒。」")}
+                    `;
+                } else if (state.dormChoice === "C") {
+                    reactionHtml = `
+                        ${htmlNpc("npc", "🧔", "大雄", "「我不是說女生不好啦！只是從小我爸就罵我『男兒有淚不輕彈，哭哭啼啼像個娘們』，男生本來就不能軟弱啊。」")}
+                        ${htmlNarr("大雄說完自己也愣了一下，似乎想起了小時候被責罵的經驗。")}
+                    `;
+                } else if (state.dormChoice === "D") {
+                    reactionHtml = `
+                        ${htmlNarr("交誼廳只剩下電視轉播的聲音。過了一會兒，大雄去倒水，小宇小聲問你：")}
+                        ${htmlNpc("npc2", "👦", "小宇", "「學長／學姊，男生愛哭或注重外表，在大家眼裡真的那麼奇怪嗎？」")}
+                    `;
+                }
+
+                return `
+                    ${reactionHtml}
+                    ${htmlChoice("追問大雄：「如果男生連難過都不能表現出來，不會很累嗎？」", () => {
+                        state.askedDorm = true;
+                        addSceneScore("dorm", 1, 1, 0);
+                        goTo("宿舍_追問");
+                    })}
+                    ${htmlChoice("「時間不早了，大家早點休息吧。」", () => goTo("宿舍_結束"))}
+                `;
+            },
+
+            "宿舍_追問": () => `
+                ${htmlNpc("npc", "🧔", "大雄", "「累喔……其實有時候壓力很大也只能自己吞啦。因為只要喊累，就會被笑不夠MAN、沒肩膀。」")}
+                ${htmlNpc("npc2", "👦", "小宇", "「原來大雄哥自己也被這些標準綁得很緊……」")}
+                ${htmlChoice("結束今晚的閒聊", () => goTo("宿舍_結束"))}
+            `,
+
+            "宿舍_結束": () => {
+                state.dormDone = true;
+                addTerm("娘／不夠MAN");
+
+                let note = "";
+                if (state.dormChoice === "A") note += "<p>你順著玩笑接話。在同儕團體中，調侃常被當成拉近距離的方式，卻也無形中強化了「男生應該什麼樣子」的界線。</p>";
+                if (state.dormChoice === "B") note += "<p>你指出了日常行為不該有性別限制，讓小宇有機會說出心裡的壓力。</p>";
+                if (state.dormChoice === "C") note += "<p>你點出了「娘」這個詞背後的雙重貶抑：既限制了男性的氣質，也把「像女性」當成一種負面形容。</p>";
+                if (state.dormChoice === "D") note += "<p>你保持沉默，但也觀察到被開玩笑的人私下其實承受著不小的自我懷疑。</p>";
+                if (state.askedDorm) note += "<p>透過追問，你發現連習慣用「MAN不MAN」要求別人的大雄，自己也是傳統男子氣概期待下的受困者。</p>";
+
+                return `
+                    <div class="result-box">
+                        <strong>📋 宿舍交誼廳：你的觀察筆記</strong>
+                        ${note}
+                    </div>
+                    <div class="unlock-box">詞彙手冊新增：娘／不夠MAN</div>
+                    ${htmlChoice("打開詞彙手冊", () => {
+                        state.back = "校園地圖";
+                        goTo("詞彙手冊");
+                    })}
+                    ${htmlChoice("回到校園地圖", () => goTo("校園地圖"))}
+                `;
+            },
+
+            /* ---------- 5. 場景 3：社團教室（女生比較細心（親善型偏見）） ---------- */
+            "社團": () => `
+                ${htmlNarr("傍晚的社團教室正在籌備校慶擺攤。社長冠廷站在白板前分配工作，學姊品瑜在旁邊整理歷屆資料。")}
+                ${htmlNpc("npc", "🧑", "冠廷", "「那這次活動的場地布置跟搬桌椅就交給男生！至於會議紀錄、美編海報跟管帳，女生天生比較細心溫柔，就交給小綠跟其他女社員囉，這樣最有效率！」")}
+                ${htmlNarr("幾個被點名的女社員面面相覷，有人小聲嘀咕「可是我根本不會畫海報……」。")}
+                <p>你要怎麼回應？</p>
+                ${htmlChoice("A. 聽起來很合理，男女分工合作最快！", () => {
+                    resetSceneScore("club");
+                    state.askedClub = false;
+                    state.clubChoice = "A";
+                    addSceneScore("club", 0, 0, 1);
+                    goTo("社團_回應");
+                })}
+                ${htmlChoice("B. 可是工作分配應該看個人專長，而不是看性別吧？", () => {
+                    resetSceneScore("club");
+                    state.askedClub = false;
+                    state.clubChoice = "B";
+                    addSceneScore("club", 0, 2, 0);
+                    goTo("社團_回應");
+                })}
+                ${htmlChoice("C. 『女生天生比較細心』聽起來像稱讚，其實也是刻板印象吧？", () => {
+                    resetSceneScore("club");
+                    state.askedClub = false;
+                    state.clubChoice = "C";
+                    addSceneScore("club", 2, 0, 0);
+                    goTo("社團_回應");
+                })}
+                ${htmlChoice("D. 先不說話，看看學姊品瑜怎麼反應。", () => {
+                    resetSceneScore("club");
+                    state.askedClub = false;
+                    state.clubChoice = "D";
+                    goTo("社團_回應");
+                })}
+            `,
+
+            "社團_回應": () => {
+                let reactionHtml = "";
+                if (state.clubChoice === "A") {
+                    reactionHtml = `
+                        ${htmlNpc("npc", "🧑", "冠廷", "「對吧！我這是在稱讚女生細心欸。」")}
+                        ${htmlNpc("npc3", "👩‍🎓", "品瑜學姊", "「冠廷，你是在稱讚沒錯，但如果每次文書跟打雜都因為『細心』自動落到女生頭上，那想學活動企劃的女生、或擅長美編的男生，不就沒機會了嗎？」")}
+                    `;
+                } else if (state.clubChoice === "B") {
+                    reactionHtml = `
+                        ${htmlNpc("npc", "🧑", "冠廷", "「欸？我以為我是體貼女生不用搬重物、又誇大家細心欸，這樣也錯喔？」")}
+                        ${htmlNpc("npc3", "👩‍🎓", "品瑜學姊", "「這就是最微妙的地方呀。當我們用『體貼』或『稱讚』把人放進固定的格子裡，大家反而不好意思拒絕自己不擅長的事了。」")}
+                    `;
+                } else if (state.clubChoice === "C") {
+                    reactionHtml = `
+                        ${htmlNpc("npc", "🧑", "冠廷", "「哇，稱讚也不行？你們標準很高欸！」")}
+                        ${htmlNpc("npc3", "👩‍🎓", "品瑜學姊", "「不是不能稱讚某個人細心，而是把『細心』當成所有女生的義務。就像如果大家預設『男生力氣大所以苦力都該男生扛』，男生也會覺得不公平對吧？」")}
+                    `;
+                } else if (state.clubChoice === "D") {
+                    reactionHtml = `
+                        ${htmlNpc("npc3", "👩‍🎓", "品瑜學姊", "「等一下，我們先別急著照性別分組。剛剛我看見有男社員平板畫圖超強，也有女社員想負責場控，我們改用志願跟專長來認領好不好？」")}
+                        ${htmlNarr("冠廷搔了搔頭說：「喔……也是可以啦，我只是習慣照以前學長姐的做法分。」")}
+                    `;
+                }
+
+                return `
+                    ${reactionHtml}
+                    ${htmlChoice("與品瑜學姊討論：「為什麼這種『好意的稱讚』反而更難被察覺？」", () => {
+                        state.askedClub = true;
+                        addSceneScore("club", 1, 1, 0);
+                        goTo("社團_追問");
+                    })}
+                    ${htmlChoice("「那我們重新填寫工作志願表吧。」", () => goTo("社團_結束"))}
+                `;
+            },
+
+            "社團_追問": () => `
+                ${htmlNpc("npc3", "👩‍🎓", "品瑜學姊", "「因為它沒有惡意呀！在性別研究裡這叫做『親善型性別偏見』。當一句話包裝著讚美或保護，被分派工作的人如果反對，反而會顯得自己『不識好歹』，所以大家才常常默默吞下來。」")}
+                ${htmlNpc("npc", "🧑", "冠廷", "「原來是這樣……我真的沒想過『誇獎女生細心』會變成推工作給她們的理由。」")}
+                ${htmlChoice("完成工作分配", () => goTo("社團_結束"))}
+            `,
+
+            "社團_結束": () => {
+                state.clubDone = true;
+                addTerm("女生比較細心（親善型偏見）");
+
+                return `
+                    <div class="result-box">
+                        <strong>📋 社團教室：你的觀察筆記</strong>
+                        <p>這個場景呈現了日常中最容易被忽略的語言現象：<strong>沒有惡意的刻板印象</strong>。</p>
+                        <p>當我們習慣說「女生比較細心適合做文書」、「男生比較有魄力適合當領導」時，表面上是肯定，實際上卻在不知不覺中複製了傳統的性別分工。</p>
+                    </div>
+                    <div class="unlock-box">詞彙手冊新增：女生比較細心（親善型偏見）</div>
+                    ${htmlChoice("打開詞彙手冊", () => {
+                        state.back = "校園地圖";
+                        goTo("詞彙手冊");
+                    })}
+                    ${htmlChoice("回到校園地圖", () => goTo("校園地圖"))}
+                `;
+            },
+
+            /* ---------- 6. 場景 4：圖書館討論區（穿這樣不就是給人看／求上車） ---------- */
+            "圖書館": () => `
+                ${htmlNarr("你在圖書館輕聲討論區休息，阿哲和小綠正好坐在對面滑手機。阿哲突然把手機螢幕轉向你們，上面是校園匿名論壇的一篇熱門貼文。")}
+                ${htmlNarr("貼文裡有人偷拍了一名女學生在穿搭版分享的露腰照片，底下留言刷了一排：「穿這樣不就是給人看的嗎？」、「求IG求上車」、「看起來就很愛玩」。")}
+                ${htmlNpc("npc", "🧑", "阿哲", "「這篇超多人轉發欸。不過說真的，自己把清涼照發上網，被轉貼評論也是難免的吧？不想被講就包緊一點啊。」")}
+                ${htmlNarr("小綠看著手機螢幕，眉頭皺得很緊。")}
+                <p>你要怎麼回應？</p>
+                ${htmlChoice("A. 網路生態就這樣啊，自己發照片本來就要有心理準備。", () => {
+                    resetSceneScore("lib");
+                    state.askedLib = false;
+                    state.libChoice = "A";
+                    addSceneScore("lib", 0, 0, 1);
+                    goTo("圖書館_回應");
+                })}
+                ${htmlChoice("B. 分享穿搭跟同意被偷拍騷擾，完全是兩回事吧？", () => {
+                    resetSceneScore("lib");
+                    state.askedLib = false;
+                    state.libChoice = "B";
+                    addSceneScore("lib", 0, 2, 0);
+                    goTo("圖書館_回應");
+                })}
+                ${htmlChoice("C. 為什麼大家不檢討偷拍跟留低級留言的人，反而怪她『穿這樣』？", () => {
+                    resetSceneScore("lib");
+                    state.askedLib = false;
+                    state.libChoice = "C";
+                    addSceneScore("lib", 2, 0, 0);
+                    goTo("圖書館_回應");
+                })}
+                ${htmlChoice("D. 把手機推開：「別看這種貼文了吧。」", () => {
+                    resetSceneScore("lib");
+                    state.askedLib = false;
+                    state.libChoice = "D";
+                    goTo("圖書館_回應");
+                })}
+            `,
+
+            "圖書館_回應": () => {
+                let reactionHtml = "";
+                if (state.libChoice === "A") {
+                    reactionHtml = `
+                        ${htmlNpc("npc2", "👩", "小綠", "「可是……如果連穿自己喜歡的衣服都要擔心被當成騷擾的理由，為什麼做錯事的人反而不用負責任？」")}
+                        ${htmlNarr("阿哲愣了一下：「我不是說留言的人對啦，只是覺得這樣比較安全……」")}
+                    `;
+                } else if (state.libChoice === "B") {
+                    reactionHtml = `
+                        ${htmlNpc("npc", "🧑", "阿哲", "「我是替她擔心啦！畢竟網路上什麼人都有，女生還是要懂得保護自己嘛。」")}
+                        ${htmlNpc("npc2", "👩", "小綠", "「每次聽到『女生要保護自己』，聽起來都很像在說：如果遇到騷擾，是女生自己沒做好防範……」")}
+                    `;
+                } else if (state.libChoice === "C") {
+                    reactionHtml = `
+                        ${htmlNpc("npc", "🧑", "阿哲", "「呃……你這樣講也是啦。留言『求上車』跟偷拍的人確實滿過分的，只是大家好像都習慣先看當事人穿什麼。」")}
+                    `;
+                } else if (state.libChoice === "D") {
+                    reactionHtml = `
+                        ${htmlNpc("npc2", "👩", "小綠", "「我也覺得很不舒服……那些『求上車』、『穿這樣就是欠看』的話，好像把別人的身體當成可以隨便評價的東西一樣。」")}
+                    `;
+                }
+
+                return `
+                    ${reactionHtml}
+                    ${htmlChoice("和小綠、阿哲討論：「為什麼『檢討穿著』會變成大家的第一反應？」", () => {
+                        state.askedLib = true;
+                        addSceneScore("lib", 1, 1, 0);
+                        goTo("圖書館_追問");
+                    })}
+                    ${htmlChoice("按檢舉貼文，關掉論壇頁面", () => goTo("圖書館_結束"))}
+                `;
+            },
+
+            "圖書館_追問": () => `
+                ${htmlNpc("npc2", "👩", "小綠", "「我覺得是因為把問題怪到『她穿太少』最簡單。而且網路上匿名留言不用面對面，大家就更肆無忌憚地用羞辱人的詞彙來開玩笑了。」")}
+                ${htmlNpc("npc", "🧑", "阿哲", "「聽你們這樣講，我剛剛脫口而出那句『不想被講就包緊一點』，好像也在幫那些留言的人找藉口……我直接幫這篇按檢舉好了。」")}
+                ${htmlChoice("一起檢舉不當貼文並離開圖書館", () => goTo("圖書館_結束"))}
+            `,
+
+            "圖書館_結束": () => {
+                state.libDone = true;
+                addTerm("穿這樣不就是給人看／求上車");
+
+                return `
+                    <div class="result-box">
+                        <strong>📋 圖書館討論區：你的觀察筆記</strong>
+                        <p>在網路與日常討論中，針對女性外貌、身體與性自主的羞辱（蕩婦羞辱），常常與「責備受害者」綁在一起。</p>
+                        <p>當語言把焦點放在「她為什麼穿這樣」，而不是「為什麼有人未經同意散播與騷擾」時，語言就成了合理化數位性別暴力的工具。</p>
+                    </div>
+                    <div class="unlock-box">詞彙手冊新增：穿這樣不就是給人看／求上車</div>
+                    ${htmlChoice("打開詞彙手冊", () => {
+                        state.back = "校園地圖";
+                        goTo("詞彙手冊");
+                    })}
+                    ${htmlChoice("回到校園地圖", () => goTo("校園地圖"))}
+                `;
+            },
+
+            /* ---------- 7. 詞彙手冊（含《性別向度與臺灣社會》文獻對照） ---------- */
+            "詞彙手冊": () => {
+                let entriesHtml = "";
+
+                if (state.terms.includes("剩女")) {
+                    entriesHtml += `
+                        <div class="entry-box">
+                            <h2>1. 剩女</h2>
+                            <p><strong>使用情境</strong>：用來稱呼「到了某個年紀仍未婚、未交往」的女性，常見於家族聚會、閒聊、八卦與媒體標題。</p>
+                            <p><strong>隱含意義</strong>：「剩」帶有「被挑剩下」的意味，預設女性的價值在於是否進入異性戀婚姻市場，並把結婚當成人生的唯一標準進度。</p>
+                            <p><strong>相關議題與概念區分</strong>：這是<strong>「語言的性別不對稱（Linguistic Asymmetry）」</strong>與<strong>「性別化的貶抑標籤」</strong>。相對地，同齡未婚男性常被稱為「黃金單身漢」，鮮少承受同等羞辱。它常藏在玩笑裡，透過日常閒聊傳遞異性戀婚家規範。</p>
+                            <p><strong>文獻參考：</strong></p>
+                            <ul>
+                                <li>黃淑玲、游美惠（編）（2018）。《性別向度與臺灣社會》（第三版），<strong>〈第四章：親密關係與家庭〉</strong>（探討婚姻體制、單身污名與性別雙重標準）。</li>
+                                <li>Manne, K.（2017）. <em>Down Girl: The Logic of Misogyny</em>（指出厭女機制如何透過貶抑偏離傳統婚家期待的女性，來維持父權秩序）。</li>
+                            </ul>
+                        </div>
+                    `;
+                }
+
+                if (state.terms.includes("娘／不夠MAN")) {
+                    entriesHtml += `
+                        <div class="entry-box">
+                            <h2>2. 娘／不夠 MAN／男兒有淚不輕彈</h2>
+                            <p><strong>使用情境</strong>：當男性展現出脆弱、哭泣、陰柔氣質、注重外表或逃避競爭時，同儕或長輩常使用的調侃與責備詞彙。</p>
+                            <p><strong>隱含意義</strong>：將人類自然的情緒反應與氣質硬性劃分為二元性別，並預設「陽剛優於陰柔」。</p>
+                            <p><strong>相關議題與概念區分</strong>：涉及<strong>「霸權男子氣概（Hegemonic Masculinity）」</strong>與<strong>「厭女情結的一體兩面」</strong>。當社會用「像個娘們／很娘」來羞辱男性時，不僅剝奪了男性表達脆弱的權利，本質上也是把「女性特質」視為低人一等的貶義詞。</p>
+                            <p><strong>文獻參考：</strong></p>
+                            <ul>
+                                <li>黃淑玲、游美惠（編）（2018）。《性別向度與臺灣社會》（第三版），<strong>〈第十一章：男性研究與陽剛特質〉</strong>（引介 R. W. Connell 的霸權陽剛特質理論，分析主流男子氣概如何同時壓迫女性與非主流男性）。</li>
+                            </ul>
+                        </div>
+                    `;
+                }
+
+                if (state.terms.includes("女生比較細心（親善型偏見）")) {
+                    entriesHtml += `
+                        <div class="entry-box">
+                            <h2>3. 女生比較細心／男生負責扛重物</h2>
+                            <p><strong>使用情境</strong>：分組報告、社團分工、職場任務分配時，常以「稱讚」或「體貼」的口吻將文書、照護、美編交給女性，將決策、粗重工作交給男性。</p>
+                            <p><strong>隱含意義</strong>：將後天社會化養成的習慣當成「天生性別本質（本質論）」，使個人無法依照真正的興趣與能力發展。</p>
+                            <p><strong>相關議題與概念區分</strong>：這不是惡意辱罵，而是社會心理學中的<strong>「親善型性別偏見（Benevolent Sexism）」</strong>與<strong>「性別分工刻板印象」</strong>。正因為表面上帶有讚美與保護色彩，使得拒絕這種分工的人容易被視為「不識抬舉」，因此比明顯的敵意歧視更難被察覺與反抗。</p>
+                            <p><strong>文獻參考：</strong></p>
+                            <ul>
+                                <li>黃淑玲、游美惠（編）（2018）。《性別向度與臺灣社會》（第三版），<strong>〈第三章：性別、教育與媒體〉</strong>及<strong>〈第六章：性別與工作〉</strong>（探討校園與職場中的水平／垂直性別隔離，以及情緒勞動與家務延伸分工）。</li>
+                                <li>Glick, P., &amp; Fiske, S. T.（1996）. <em>The Ambivalent Sexism Inventory: Differentiating hostile and benevolent sexism</em>.</li>
+                            </ul>
+                        </div>
+                    `;
+                }
+
+                if (state.terms.includes("穿這樣不就是給人看／求上車")) {
+                    entriesHtml += `
+                        <div class="entry-box">
+                            <h2>4. 穿這樣不就是給人看／求上車</h2>
+                            <p><strong>使用情境</strong>：在網路論壇或日常八卦中，針對女性穿著、身體影像外流或性騷擾事件時，常見的檢討與起鬨用語。</p>
+                            <p><strong>隱含意義</strong>：「穿這樣就是給人看」將女性的身體自主權扭曲為「對騷擾的同意」；「求上車（索取外流私密影像）」則將他人的隱私創傷視為集體娛樂消費。</p>
+                            <p><strong>相關議題與概念區分</strong>：這屬於明確的<strong>「數位性別暴力」</strong>、<strong>「蕩婦羞辱（Slut-shaming）」</strong>與<strong>「責備受害者（Victim-blaming）」</strong>。透過檢討受害者的穿著或行為，語言轉移了加害者的責任，並對女性的身體與空間自由造成寒蟬效應。</p>
+                            <p><strong>文獻參考：</strong></p>
+                            <ul>
+                                <li>黃淑玲、游美惠（編）（2018）。《性別向度與臺灣社會》（第三版），<strong>〈第七章：性與身體政治〉</strong>及<strong>〈第八章：性別暴力與人口販運〉</strong>（剖析性騷擾迷思、身體規訓、責備受害者文化與數位時代的性暴力形式）。</li>
+                            </ul>
+                        </div>
+                    `;
+                }
+
+                let statusHtml = "";
+                if (state.terms.length === 0) {
+                    statusHtml = htmlNarr("目前還沒有收錄任何詞彙。多和其他人聊聊吧。");
+                } else if (state.terms.length < 4) {
+                    statusHtml = htmlNarr(`🔒 還有 ${4 - state.terms.length} 個詞彙尚未解鎖，繼續探索吧！`);
+                }
+
+                return `
+                    <h1>詞彙手冊</h1>
+                    ${htmlNarr(`已收錄詞彙：${state.terms.length} / 4 條`)}
+                    ${entriesHtml}
+                    ${statusHtml}
+                    ${htmlChoice("← 返回", () => goTo(state.back || "校園地圖"))}
+                `;
+            },
+
+            /* ---------- 8. 個人化語言觀察報告 ---------- */
+            "語言觀察報告": () => {
+                let vRate = Math.round((state.vocabScore / 8) * 100);
+                if (vRate > 100) vRate = 100;
+                if (vRate < 25 && state.terms.length > 0) vRate = 35;
+
+                let cRate = Math.round((state.contextScore / 8) * 100);
+                if (cRate > 100) cRate = 100;
+                if (cRate < 25 && state.terms.length > 0) cRate = 30;
+
+                let observationText = "";
+                if (vRate >= 65 && cRate >= 65) {
+                    observationText = "你對明顯的性別標籤與隱微的情境雙標都具有很高的敏銳度！你不僅能聽出詞彙不對勁，也願意透過追問來理解「為什麼大家會習慣這樣說」。";
+                } else if (vRate >= 60 && cRate < 60) {
+                    observationText = "你能辨識明顯的性別貶抑詞彙（例如「剩女」或「娘」），但對於以<strong>玩笑形式</strong>或<strong>好意稱讚</strong>（如「女生比較細心」）出現的性別刻板印象，有時仍容易因為想維持氣氛或視為常態而忽略。";
+                } else if (state.jokeBlindspot >= 2) {
+                    observationText = "在對話中，你常選擇順應大家的玩笑與既有分工。這並不代表你懷有惡意，而是呈現了真實生活中最普遍的現象：為了不破壞群體氣氛，我們往往不知不覺讓帶有偏見的語言繼續被視為「理所當然」。";
+                } else {
+                    observationText = "在面對爭議話題時，你傾向先保持距離與觀察。日常中有許多像小綠和小宇一樣的人，其實對某些詞彙感到不舒服，卻因為擔心被貼上「太敏感、開不起玩笑」的標籤而選擇沉默。";
+                }
+
+                return `
+                    <div class="title-box">
+                        <h1>你的語言觀察報告</h1>
+                        <em>常春街區日常語言田野紀錄</em>
+                    </div>
+
+                    <div class="entry-box">
+                        <div class="stat-box">
+                            <span class="stat-num">${vRate}% 詞彙辨識率</span><br>
+                            能辨識出日常對話中具有性別偏見、貶抑或不對稱標籤的詞彙。
+                        </div>
+
+                        <div class="stat-box">
+                            <span class="stat-num">${cRate}% 情境辨識率</span><br>
+                            能察覺隱藏在「開玩笑」、「好意稱讚」或「關心保護」背後的雙重標準。
+                        </div>
+
+                        <h3>可能忽略的地方與互動觀察</h3>
+                        <p>${observationText}</p>
+
+                        <h3>結語</h3>
+                        <p>語言不只是表達想法的工具，也反映了我們習以為常的價值觀。改變不必從指責誰開始，當我們開始察覺這些語言背後的意義，也能重新選擇自己看待與表達世界的方式。</p>
+                    </div>
+
+                    ${htmlChoice("檢視完整詞彙手冊", () => {
+                        state.back = "語言觀察報告";
+                        goTo("詞彙手冊");
+                    })}
+                    ${htmlChoice("🗺️ 回到校園地圖重玩不同選擇", () => goTo("校園地圖"))}
+                    ${htmlChoice("🔄 重置紀錄重新體驗", () => openResetModal(), true)}
+                `;
+            }
+        };
+
+        // 啟動遊戲：優先讀取上次進度
+        window.onload = function () {
+            loadState();
+            goTo(state.currentPassage || "開始");
+        };
+    </script>
+</body>
+</html>
